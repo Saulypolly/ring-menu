@@ -1,21 +1,25 @@
 # Ring menu
 
-A small ring of favourites that opens around the mouse on Windows.
+I wanted a widget on my mouse that opens my favourite things. The one I liked felt too heavy for that, so I made a small one.
 
-## Set up
+Press a button and a ring opens around the mouse. Click what you want and it opens. If it is already open, the ring takes you to it.
+
+It runs on Windows with AutoHotkey.
+
+## Set it up
 1. Install [AutoHotkey v2](https://www.autohotkey.com/).
-2. Copy `favourites.example.txt` and name the copy `favourites.txt`.
+2. Copy `favourites.example.txt` and name the copy `favourites.txt`. This is your list.
 3. Run `ring-menu.ahk`.
 
-## Use
-- By default, hold the left button still to open it. Settings can change this to a side button or the wheel.
-- `Ctrl+Alt+Space` always opens it.
-- Point at a group and its items fan out. Click one to open it.
-- Click outside, right click or press Esc to close.
-- Click the gear in the ring for settings.
+## Use it
+- Hold the left button still and the ring opens. You can change this to a side button or the wheel in settings.
+- `Ctrl+Alt+Space` opens it too, even in fullscreen.
+- Some slices are groups. Point at one and its items fan out.
+- Click outside the ring, right click or press Esc to close it.
+- The gear at the bottom of the middle opens settings. Add things there, remove them, move them, group them.
 
-## Files
-- `ring-menu.ahk`: the ring. Sizes and speeds are in `Cfg` at the top.
-- `look.ahk` and `look/`: how it is drawn, and its pictures.
-- `settings.ahk`: the settings window.
-- `favourites.txt` and `settings.ini`: your own list and choices. Git ignores both.
+## The files
+- `ring-menu.ahk` is the ring. Sizes and speeds are at the top.
+- `look.ahk` and the `look` folder are how it is drawn.
+- `settings.ahk` is the settings window.
+- `favourites.txt` and `settings.ini` are yours. They stay on your PC and never go to Git.
