@@ -1,5 +1,9 @@
 # Ring menu
 
+[![The ring open around the mouse, with a group fanned out](video/ring-menu.jpg)](video/ring-menu.mp4)
+
+Click the picture to watch what it does. 52 seconds.
+
 I wanted a widget on my mouse that opens my favourite things. The one I liked felt too heavy for that, so I made a small one.
 
 Press a button and a ring opens around the mouse. Click what you want and it opens. If it is already open, the ring takes you to it.
