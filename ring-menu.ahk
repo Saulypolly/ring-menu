@@ -2,6 +2,7 @@
 #SingleInstance Force
 #Include look.ahk
 #Include settings.ahk
+#Include windows.ahk
 ; Ring menu: opens your favourites in a ring around the mouse.
 ; Edit favourites.txt to change what is in it.
 
@@ -37,7 +38,7 @@ Icons := Map("folder", 0xE8B7, "download", 0xE896, "picture", 0xE8B9, "video", 0
     , "music", 0xE8D6, "web", 0xE774, "game", 0xE7FC, "calculator", 0xE8EF, "note", 0xE70B
     , "mail", 0xE715, "settings", 0xE713, "star", 0xE734, "camera", 0xE722, "brush", 0xE771
     , "code", 0xE943, "chat", 0xE8BD, "mute", 0xE74F, "sound", 0xE767, "play", 0xE768
-    , "next", 0xE893, "previous", 0xE892, "mic", 0xE720, "micoff", 0xF781)
+    , "next", 0xE893, "previous", 0xE892, "mic", 0xE720, "micoff", 0xF781, "windows", 0xE7C4)
 
 DllCall("SetThreadDpiAwarenessContext", "ptr", -4, "ptr")
 CoordMode "Mouse", "Screen"
@@ -48,6 +49,7 @@ A_TrayMenu.Insert("2&", "Edit favourites", (*) => Run('notepad.exe "' A_ScriptDi
 
 Prefs.Read()
 Ring.Init()
+Windows.Watch()
 try Look.Ready(Ring.Load())            ; get the icons ready now, so the first open is quick
 Keys.Bind()
 HotIf Keys.shut
@@ -205,7 +207,8 @@ class Mic {
 
 class Action {
     static keys := Map("do:mute", "{Volume_Mute}", "do:play", "{Media_Play_Pause}"
-        , "do:next", "{Media_Next}", "do:previous", "{Media_Prev}")
+        , "do:next", "{Media_Next}", "do:previous", "{Media_Prev}"
+        , "do:windows", "^!{Tab}")          ; the Alt+Tab screen, and it stays open
 
     static Do(target) {
         if StrLower(target) = "do:mic" {
@@ -462,6 +465,9 @@ class Ring {
             this.items := []
         if this.items.Length < 2
             return this.Say("Ring menu: favourites.txt needs at least 2 lines")
+        for it in this.items
+            if Windows.Is(it)
+                it.kids := Windows.List(this.items)
         MouseGetPos &mx, &my
         m := MonitorAt(mx, my), this.S := m.scale
         this.L := this.items.Length > 8 ? Cfg.Large : Cfg.Small
@@ -504,14 +510,20 @@ class Ring {
 
     static Pick() {
         at := this.Aim(), gear := this.OnGear()
-        if at.i && this.items[at.i].kids && !at.k          ; on the group itself: keep it open
-            return
+        if at.i && this.items[at.i].kids && !at.k {
+            if !Windows.Is(this.items[at.i])               ; on the group itself: keep it open
+                return
+            this.Close()                                   ; on Windows itself: back to the last one, like a quick Alt+Tab
+            return Windows.Go(Windows.Last())
+        }
         this.Close()
         if gear
             return Settings.Show()
         if !at.i
             return
         item := at.k ? this.items[at.i].kids[at.k] : this.items[at.i]
+        if item.HasOwnProp("win")
+            return Windows.Go(item)
         if Action.Do(item.target)
             return
         if item.tab != "" && ChromeTab.Open(item.tab)

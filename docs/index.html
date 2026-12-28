@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ring menu</title>
-<meta name="claude:search" content="An explainer page for Ring menu, a small Windows launcher made with AutoHotkey. A ring of favourite apps, folders and sites opens around the mouse. Watch a 52 second video, then see how groups, sound buttons and settings work. Dark worn stone and paper look. Also called a radial menu, pie menu or app launcher.">
+<meta name="claude:search" content="An explainer page for Ring menu, a small Windows launcher made with AutoHotkey. A ring of favourite apps, folders and sites opens around the mouse. Watch a 52 second video, then see how groups, open windows, sound buttons and settings work. Dark worn stone and paper look. Also called a radial menu, pie menu or app launcher.">
 <style>
 :root{color-scheme:dark;--desk:#434a48;--ink:#171614;--bone:#e9e2d2;--soft:#c9c2b3;--lamp:#e89e4a}
 *{box-sizing:border-box;min-width:0}
@@ -14,7 +14,8 @@ p{margin:0;max-width:62ch}
 .top p{font-size:19px;margin:12px 0 26px}
 video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--ink);border-radius:6px;box-shadow:0 18px 50px #0008}
 .dark{background:var(--ink)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.three{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,2.6vw,36px)}
+@media(max-width:1000px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 figure{margin:0}figure img{display:block;width:calc(100% + 24px);max-width:none;height:auto;margin:-6px -12px 4px}
 figcaption p{color:var(--soft);margin-top:8px}
 .how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px)}
@@ -33,6 +34,7 @@ footer{background:var(--ink);color:var(--soft);padding:22px max(5vw,16px)}
 <main>
 <section class="band"><div class="in three">
 <figure><img src="group.webp" width="720" height="720" alt="The ring with Tools fanned out and Notepad lit up"><figcaption><h3>Groups</h3><p>Things that belong together share one slice. Point at it and they fan out.</p></figcaption></figure>
+<figure><img src="windows.webp" width="720" height="720" alt="The ring with Windows fanned out and a folder called Summer trip lit up"><figcaption><h3>Windows</h3><p>See what is open and jump to it. Apps already on your ring are left out.</p></figcaption></figure>
 <figure><img src="sound.webp" width="720" height="720" alt="The ring with Sound fanned out and Mute mic lit up"><figcaption><h3>Sound</h3><p>Mute the mic, mute the sound, play and pause. No window to look for.</p></figcaption></figure>
 <figure><img src="gear.webp" width="720" height="720" alt="The ring with the settings gear lit up below the middle"><figcaption><h3>Settings</h3><p>Click the gear. Add things, remove them, move them, group them.</p></figcaption></figure>
 </div></section>
@@ -42,8 +44,9 @@ footer{background:var(--ink);color:var(--soft);padding:22px max(5vw,16px)}
 <div><dt>Open it</dt><dd>Hold the left button still. You can change this to a side button or the wheel in settings.</dd></div>
 <div><dt>Open it anywhere</dt><dd>Ctrl + Alt + Space, even in fullscreen.</dd></div>
 <div><dt>Pick something</dt><dd>Click it. If it is already open, the ring takes you to it.</dd></div>
+<div><dt>Go back</dt><dd>Click the Windows slice. It takes you to the last window you used.</dd></div>
 <div><dt>Close it</dt><dd>Click outside the ring, right click, or press Esc.</dd></div>
 </dl></div></section>
 </main>
-<footer><div class="in">Runs on Windows with AutoHotkey. The apps and files in the video are made up for it.</div></footer>
+<footer><div class="in">Runs on Windows with AutoHotkey. The apps and files shown here are made up.</div></footer>
 </body></html>

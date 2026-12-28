@@ -309,7 +309,7 @@ class Settings {
         m.Add("Folder", (*) => this.PickFolder())
         m.Add("Website", (*) => this.PickSite())
         m.Add()
-        for a in [["Mute", "do:mute", "sound"], ["Mute mic", "do:mic", "mic"], ["Play/Pause", "do:play", "play"], ["Next track", "do:next", "next"], ["Previous track", "do:previous", "previous"]]
+        for a in [["Open windows", "do:windows", "windows"], ["Mute", "do:mute", "sound"], ["Mute mic", "do:mic", "mic"], ["Play/Pause", "do:play", "play"], ["Next track", "do:next", "next"], ["Previous track", "do:previous", "previous"]]
             m.Add(a[1], ((x, *) => this.Put(x*)).Bind(a))
         this.add.GetPos(&x, &y, , &h), m.Show(x, y + h)
     }

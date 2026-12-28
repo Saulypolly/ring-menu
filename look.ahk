@@ -2,7 +2,7 @@
 ; How the ring looks: a dark worn band, and a slice of bone paper under whatever you point at.
 ; The worn textures are in the look folder.
 class Look {
-    static raws := Map(), plains := Map(), sized := Map(), sets := Map(), tones := Map()
+    static raws := Map(), plains := Map(), layers := Map(), sized := Map(), sets := Map(), tones := Map()
 
     static Fans(items) {
         for it in items
@@ -35,13 +35,13 @@ class Look {
         for i, it in R.items {
             deg := (i - 1) * step, a := deg / 57.29578, h := R.heat[i]
             x := Sin(a) * R.L.icon, y := -Cos(a) * R.L.icon
-            if it.kids
+            if it.kids && !Windows.Is(it)
                 this.Cluster(R, g, it.kids, x, y, h)
             else
                 this.Icon(R, g, it, x, y, 1, h)
         }
         if R.sel
-            this.Name(R, R.kid ? R.items[R.sel].kids[R.kid].name : R.items[R.sel].name, inner)
+            this.Label(R, R.kid ? R.items[R.sel].kids[R.kid] : R.items[R.sel], inner)
         else {                                 ; close, and settings
             R.Text(Chr(0xE711), R.iconFont, 15, 0, 0, Cfg.Dim)
             R.Text(Chr(0xE713), R.iconFont, R.gear ? 21 : 18, 0, Cfg.GearY, R.gear ? Cfg.Bone : Cfg.Dim)
@@ -89,6 +89,51 @@ class Look {
                 a := R.KidAngle(R.fan, k) / 57.29578
                 this.Icon(R, g, it, Sin(a) * far + ox, -Cos(a) * far + oy, Cfg.KidSize, R.kidHeat[k])
             }
+    }
+
+    static Label(R, it, inner) {
+        if it.HasOwnProp("win")
+            this.Title(R, it, inner)
+        else if it.kids && Windows.Is(it) {
+            this.Name(R, it.name, inner)
+            R.Text("Click for the last one", R.textFont, 12, 0, 22, Cfg.Dim)
+        } else
+            this.Name(R, it.name, inner)
+    }
+
+    ; A window: its title on up to two lines, the app under it.
+    static Title(R, it, inner) {
+        room := inner * 1.62, size := 16, lines := []
+        if this.Wide(R, it.name, R.L.name) <= room && it.app = ""
+            return this.Name(R, it.name, inner)
+        rest := it.name
+        while rest != "" && lines.Length < 2 {
+            line := this.Cut(R, rest, size, room), more := StrLen(line) < StrLen(rest)
+            if more && lines.Length = 1
+                line := RTrim(SubStr(this.Cut(R, rest, size, room - 12, false), 1), " -|,") "…"
+            lines.Push(Trim(line)), rest := more ? LTrim(SubStr(rest, StrLen(line) + 1)) : ""
+        }
+        y := (lines.Length > 1 ? -19 : -9)
+        for line in lines
+            R.Text(line, R.textFont, size, 0, y, Cfg.Bone), y += 20
+        if it.app != ""
+            R.Text(this.Cut(R, it.app, 13, room, false), R.textFont, 13, 0, y + 3, Cfg.Dim)
+    }
+
+    ; The start of a text that fits, ending at a word when there is one.
+    static Cut(R, str, size, room, words := true) {
+        lo := 1, hi := Min(StrLen(str), 60)
+        while lo < hi {
+            mid := (lo + hi + 1) // 2
+            if this.Wide(R, SubStr(str, 1, mid), size) <= room
+                lo := mid
+            else
+                hi := mid - 1
+        }
+        if words && lo < StrLen(str) && SubStr(str, lo + 1, 1) != " " && at := InStr(SubStr(str, 1, lo), " ", , -1)
+            if at > 5
+                lo := at
+        return SubStr(str, 1, lo)
     }
 
     static Name(R, nm, inner) {
@@ -268,7 +313,7 @@ class Look {
         n := items.Length, px := this.Even(L.disc * 444 / 182 * scale), lines := []
         loop n
             lines.Push(["divider", (A_Index - 0.5) * 360 / n])
-        set := Map("paper", this.Plain("paper", px), "base", this.Layer(px, this.Plain("ring", px), lines))
+        set := Map("paper", this.Plain("paper", px), "base", this.Kept(px "/" n "/base", () => this.Layer(px, this.Plain("ring", px), lines)))
         if !this.Fans(items)
             return set
         px := this.Even(L.disc * 3 * scale), kidStep := 52 / (L.disc * Cfg.FanIcon) * 57.29578
@@ -276,12 +321,39 @@ class Look {
         for i, it in items {
             if !it.kids
                 continue
-            m := it.kids.Length, mid := (i - 1) * 360 / n, lines := []
-            loop m + 1
-                lines.Push([A_Index = 1 || A_Index = m + 1 ? "fanend" : "fandivider", mid + (A_Index - 1 - m / 2) * kidStep])
-            set["fan" i] := this.Layer(px, fan, lines, [mid, m * kidStep])
+            mid := (i - 1) * 360 / n, m := it.kids.Length
+            set["fan" i] := this.Kept(px "/" n "/" i "/" m, () => this.FanLayer(px, fan, mid, m, kidStep))
         }
         return set
+    }
+
+    static FanLayer(px, fan, mid, m, kidStep) {
+        lines := []
+        loop m + 1
+            lines.Push([A_Index = 1 || A_Index = m + 1 ? "fanend" : "fandivider", mid + (A_Index - 1 - m / 2) * kidStep])
+        return this.Layer(px, fan, lines, [mid, m * kidStep])
+    }
+
+    ; Each layer is made once and shared by every layout that uses it.
+    static Kept(key, make) {
+        if !this.layers.Has(key)
+            this.layers[key] := make()
+        return this.layers[key]
+    }
+
+    ; Every shape the ring can take: the open windows change from one time to the next.
+    static Shapes(items) {
+        out := [items]
+        for i, it in items {
+            if !Windows.Is(it)
+                continue
+            loop Cfg.MaxKids {
+                kids := [], kids.Length := A_Index
+                shape := items.Clone(), shape[i] := it.Clone(), shape[i].kids := kids, out.Push(shape)
+            }
+            break
+        }
+        return out
     }
 
     ; A texture, whole or cut to a slice, with its lines on top.
@@ -303,16 +375,22 @@ class Look {
         if Ring.open || Ring.busy
             return
         items := Ring.Load(), keep := Map()
-        loop MonitorGetCount()
-            keep[this.Key(this.ScreenScale(A_Index), items)] := true
-        for key, set in this.sets.Clone() {
-            if keep.Has(key)
-                continue
-            for name, img in set
-                if name = "base" || name ~= "^fan\d"
-                    DllCall("gdiplus\GdipDisposeImage", "ptr", img)
-            this.sets.Delete(key)
+        loop MonitorGetCount() {
+            scale := this.ScreenScale(A_Index)
+            for shape in this.Shapes(items)
+                keep[this.Key(scale, shape)] := true
         }
+        used := Map()
+        for key, set in this.sets.Clone() {
+            if keep.Has(key) {
+                for name, img in set
+                    used[img] := true
+            } else
+                this.sets.Delete(key)
+        }
+        for key, img in this.layers.Clone()
+            if !used.Has(img)
+                DllCall("gdiplus\GdipDisposeImage", "ptr", img), this.layers.Delete(key)
     }
 
     static ScreenScale(i) {
@@ -325,9 +403,13 @@ class Look {
         L := items.Length > 8 ? Cfg.Large : Cfg.Small
         loop MonitorGetCount() {
             scale := this.ScreenScale(A_Index)
-            this.Fit(scale, items, L)
+            for shape in this.Shapes(items)
+                this.Fit(scale, shape, L)
             for it in items {
                 this.Warm(it, 1, scale)
+                if Windows.Is(it) && open := Windows.List(items)
+                    for k in open
+                        this.Warm(k, Cfg.KidSize, scale)
                 if it.kids
                     for k in it.kids {
                         this.Warm(k, Cfg.KidSize, scale)
